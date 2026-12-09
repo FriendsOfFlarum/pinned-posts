@@ -10,9 +10,18 @@ import { canTogglePin, syncPinnedRelationship, visiblePinnedPosts } from '../../
 const post = (id: number, attributes: Record<string, unknown> = {}) => ({
   type: 'posts',
   id: String(id),
-  attributes: { number: id, contentType: 'comment', contentPlain: `Reply ${id}`, createdAt: '2026-12-01T10:00:00Z', ...attributes },
+  attributes: { number: id, contentType: 'comment', contentHtml: `<p>Reply ${id}</p>`, createdAt: '2026-12-01T10:00:00Z', ...attributes },
   relationships: { discussion: { data: { type: 'discussions', id: '1' } }, user: { data: { type: 'users', id: '2' } } },
 });
+
+// jsdom has no innerText, which core's getPlainContent() reads.
+if (!('innerText' in HTMLElement.prototype)) {
+  Object.defineProperty(HTMLElement.prototype, 'innerText', {
+    get(this: HTMLElement) {
+      return this.textContent;
+    },
+  });
+}
 
 beforeAll(() => {
   bootstrapForum();
@@ -34,6 +43,7 @@ beforeAll(() => {
       relationships: {
         firstPost: { data: { type: 'posts', id: '1' } },
         pinnedPosts: { data: ['6', '3', '5', '4', '7'].map((id) => ({ type: 'posts', id })) },
+        posts: { data: ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((id) => ({ type: 'posts', id })) },
       },
     },
     included: [
@@ -45,6 +55,7 @@ beforeAll(() => {
       post(5, { isPinned: true, hiddenAt: '2026-12-02T10:00:00Z' }),
       post(6, { isPinned: true }),
       post(7, { isPinned: true }),
+      post(9, { isApproved: false }),
       { type: 'posts', id: '8', attributes: { number: 8, contentType: 'discussionRenamed' }, relationships: { discussion: { data: { type: 'discussions', id: '1' } } } },
     ],
   });
@@ -61,6 +72,7 @@ it('offers the pin control only on replies that can be pinned', () => {
   expect(canTogglePin(getPost('1'))).toBe(false); // first post
   expect(canTogglePin(getPost('8'))).toBe(false); // event post
   expect(canTogglePin(getPost('2'))).toBe(true);
+  expect(canTogglePin(getPost('9'))).toBe(false); // awaiting approval
   expect(canTogglePin(getPost('5'))).toBe(true); // hidden, but pinned: can still be unpinned
 });
 
@@ -68,6 +80,7 @@ it('collapses to three previews with a toggle for the rest', () => {
   const output = mq(PinnedPosts, { discussion: discussion() });
 
   expect(output.find('.PinnedPostPreview')).toHaveLength(3);
+  output.should.contain('Reply 3');
   output.should.contain('Show 1 more');
 
   output.click('.PinnedPosts-toggle');
@@ -86,4 +99,10 @@ it('mirrors a pin and an unpin in the discussion relationship', () => {
   reply.pushAttributes({ isPinned: false });
   syncPinnedRelationship(discussion(), reply);
   expect(visiblePinnedPosts(discussion()).map((p) => p.id())).toEqual(['3', '4', '6', '7']);
+});
+
+it('leaves out a pinned post that was removed from the stream', () => {
+  discussion().removePost('7');
+
+  expect(visiblePinnedPosts(discussion()).map((p) => p.id())).toEqual(['3', '4', '6']);
 });

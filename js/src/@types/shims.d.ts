@@ -15,7 +15,7 @@ declare module 'flarum/common/models/Post' {
   export default interface Post {
     isPinned(): boolean | undefined;
     pinnedAt(): Date | null | undefined;
-    /** False, not null, when nobody is recorded as having pinned it. */
-    pinnedBy(): User | false;
+    /** Undefined when the pinner is linked but wasn't loaded. */
+    pinnedBy(): User | false | undefined;
   }
 }

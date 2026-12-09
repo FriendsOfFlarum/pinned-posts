@@ -64,16 +64,23 @@ class PostResourceFields
     {
         $actor = $context->getActor();
 
-        if (! $post instanceof CommentPost || $post->id === $post->discussion->first_post_id || $post->hidden_at !== null) {
+        // is_approved exists only with flarum/approval.
+        if (! $post instanceof CommentPost
+            || $post->id === $post->discussion->first_post_id
+            || $post->hidden_at !== null
+            || $post->getAttribute('is_approved') === false) {
             throw new ValidationException([
                 'isPinned' => $this->translator->trans('fof-pinned-posts.api.cannot_pin_post'),
             ]);
         }
 
         $max = max(1, (int) $this->settings->get('fof-pinned-posts.max_per_discussion'));
-        $pinned = Post::query()
+        // Only pins the actor can see, and not hidden ones: the section leaves those out, and
+        // counting pins the actor can't see would reveal them.
+        $pinned = Post::whereVisibleTo($actor)
             ->where('discussion_id', $post->discussion_id)
             ->whereNotNull('pinned_at')
+            ->whereNull('hidden_at')
             ->count();
 
         if ($pinned >= $max) {

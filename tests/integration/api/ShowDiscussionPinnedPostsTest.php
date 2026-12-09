@@ -16,6 +16,7 @@ use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;
 use Flarum\User\User;
 use FoF\PinnedPosts\Tests\integration\SeedsDiscussion;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
 class ShowDiscussionPinnedPostsTest extends TestCase
@@ -99,13 +100,17 @@ class ShowDiscussionPinnedPostsTest extends TestCase
     }
 
     #[Test]
-    public function an_admin_still_gets_a_hidden_pinned_post_so_it_can_be_unpinned()
+    public function an_admin_does_not_get_a_hidden_pinned_post_in_the_section_but_the_post_still_shows_it_is_pinned()
     {
         $this->seedDiscussion([
             ['id' => 4, 'discussion_id' => 1, 'number' => 4, 'user_id' => 3, 'type' => 'comment', 'content' => '<t><p>Hidden</p></t>', 'hidden_at' => Carbon::now(), 'hidden_user_id' => 1, 'pinned_at' => Carbon::now(), 'pinned_by_user_id' => 1],
         ]);
 
-        $this->assertSame(['4'], $this->pinnedIds($this->showDiscussion(1)));
+        $this->assertSame([], $this->pinnedIds($this->showDiscussion(1)));
+
+        $response = $this->send($this->request('GET', '/api/posts/4', ['authenticatedAs' => 1]));
+        $this->assertEquals(200, $response->getStatusCode(), (string) $response->getBody());
+        $this->assertTrue(json_decode((string) $response->getBody(), true)['data']['attributes']['isPinned']);
     }
 
     #[Test]
@@ -119,8 +124,15 @@ class ShowDiscussionPinnedPostsTest extends TestCase
         $this->assertTrue($this->showDiscussion(1)['data']['attributes']['canPinPosts']);
     }
 
+    public static function viewers(): array
+    {
+        // Admins too: UserResource's credential checks read each included user's groups for them.
+        return ['member' => [2], 'admin' => [1]];
+    }
+
     #[Test]
-    public function many_pins_by_different_users_do_not_add_a_query_each()
+    #[DataProvider('viewers')]
+    public function many_pins_by_different_users_do_not_add_a_query_each(int $viewerId)
     {
         $users = [];
         $posts = [];
@@ -133,6 +145,25 @@ class ShowDiscussionPinnedPostsTest extends TestCase
         // The detector in TestCase::send() fails the request on an N+1.
         $this->seedDiscussion($posts, [User::class => $users]);
 
-        $this->assertCount(10, $this->pinnedIds($this->showDiscussion(2)));
+        $this->assertCount(10, $this->pinnedIds($this->showDiscussion($viewerId)));
+    }
+
+    #[Test]
+    #[DataProvider('viewers')]
+    public function a_page_of_posts_with_many_pinners_does_not_add_a_query_each(int $viewerId)
+    {
+        $users = [];
+        $posts = [];
+        foreach (range(10, 19) as $i) {
+            $users[] = ['id' => $i + 100, 'username' => "pinner$i", 'email' => "pinner$i@machine.local", 'is_email_confirmed' => 1];
+            $posts[] = ['id' => $i, 'discussion_id' => 1, 'number' => $i, 'user_id' => 3, 'type' => 'comment', 'content' => '<t><p>Reply</p></t>', 'pinned_at' => Carbon::now(), 'pinned_by_user_id' => $i + 100];
+        }
+        $this->seedDiscussion($posts, [User::class => $users]);
+
+        $response = $this->send($this->request('GET', '/api/posts', ['authenticatedAs' => $viewerId])->withQueryParams(['filter' => ['discussion' => '1']]));
+
+        $this->assertEquals(200, $response->getStatusCode(), (string) $response->getBody());
+        $document = json_decode((string) $response->getBody(), true);
+        $this->assertNotNull($this->included($document, 'users', '110'), 'the pinner is included');
     }
 }

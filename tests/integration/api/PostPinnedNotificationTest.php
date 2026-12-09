@@ -62,6 +62,25 @@ class PostPinnedNotificationTest extends TestCase
     }
 
     #[Test]
+    public function unpinning_withdraws_the_notification_after_the_pinner_was_deleted()
+    {
+        $this->seedDiscussion();
+
+        if ($this->database()->getDriverName() === 'sqlite') {
+            $this->markTestSkipped('notifications.from_user_id is cleared by a foreign key, which flarum/testing disables on SQLite.');
+        }
+
+        $this->setPinned(2, true, 4);
+        $this->send($this->request('DELETE', '/api/users/4', ['authenticatedAs' => 1, 'json' => []]));
+
+        $this->setPinned(2, false, 1);
+
+        $notifications = $this->notificationsFor(3);
+        $this->assertCount(1, $notifications);
+        $this->assertTrue((bool) $notifications[0]->is_deleted);
+    }
+
+    #[Test]
     public function pinning_your_own_post_sends_no_notification()
     {
         $this->seedDiscussion();

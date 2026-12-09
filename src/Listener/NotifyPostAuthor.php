@@ -34,16 +34,16 @@ class NotifyPostAuthor
     {
         $author = $event->post->user;
 
-        if ($author && $author->id !== $event->actor->id) {
+        // An author who lost access, e.g. after the discussion moved to a restricted tag, isn't told.
+        if ($author && $author->id !== $event->actor->id && $event->post->isVisibleTo($author)) {
             $this->notifications->sync(new PostPinnedBlueprint($event->post, $event->actor), [$author]);
         }
     }
 
     public function whenUnpinned(PostWasUnpinned $event): void
     {
-        // The notification was sent by whoever pinned the post, who may not be who unpins it.
-        if ($event->pinnedBy) {
-            $this->notifications->delete(new PostPinnedBlueprint($event->post, $event->pinnedBy));
-        }
+        // Matched on whoever pinned the post, who may not be who unpins it. When their
+        // account is gone, the notification's sender is null too, and still matches.
+        $this->notifications->delete(new PostPinnedBlueprint($event->post, $event->pinnedBy));
     }
 }

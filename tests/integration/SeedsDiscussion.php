@@ -17,9 +17,6 @@ use Flarum\Post\Post;
 use Flarum\User\User;
 use Psr\Http\Message\ResponseInterface;
 
-/**
- * Discussion 1 by the normal user (2), with replies from user 3 and a moderator (4).
- */
 trait SeedsDiscussion
 {
     protected function seedDiscussion(array $extraPosts = [], array $extra = [], array $postOverrides = []): void

@@ -74,7 +74,8 @@ class PinPostTest extends TestCase
 
         $response = $this->setPinned(2, true, null);
 
-        $this->assertContains($response->getStatusCode(), [400, 401, 403]);
+        // A guest's PATCH is stopped by the CSRF check before authentication.
+        $this->assertEquals(400, $response->getStatusCode());
         $this->assertNull($this->pinnedAt(2));
     }
 
@@ -173,6 +174,28 @@ class PinPostTest extends TestCase
         $this->assertEquals(422, $response->getStatusCode());
         $this->assertStringContainsString('2 pinned posts', (string) $response->getBody());
         $this->assertNull($this->pinnedAt(4));
+    }
+
+    #[Test]
+    public function hidden_pinned_posts_do_not_count_toward_the_limit()
+    {
+        $this->setting('fof-pinned-posts.max_per_discussion', '1');
+        $this->seedDiscussion([
+            ['id' => 4, 'discussion_id' => 1, 'number' => 4, 'user_id' => 3, 'type' => 'comment', 'content' => '<t><p>Hidden</p></t>', 'hidden_at' => Carbon::now(), 'hidden_user_id' => 1, 'pinned_at' => Carbon::now(), 'pinned_by_user_id' => 1],
+        ]);
+
+        $this->assertEquals(200, $this->setPinned(2, true, 1)->getStatusCode());
+    }
+
+    #[Test]
+    public function pins_the_moderator_cannot_see_do_not_count_toward_the_limit()
+    {
+        $this->setting('fof-pinned-posts.max_per_discussion', '1');
+        $this->seedDiscussion([
+            ['id' => 4, 'discussion_id' => 1, 'number' => 4, 'user_id' => 3, 'type' => 'comment', 'content' => '<t><p>Private</p></t>', 'is_private' => true, 'pinned_at' => Carbon::now(), 'pinned_by_user_id' => 1],
+        ]);
+
+        $this->assertEquals(200, $this->setPinned(2, true, 4)->getStatusCode());
     }
 
     #[Test]

@@ -7,7 +7,6 @@ import addPinnedPostsSection from './addPinnedPostsSection';
 import extendRealtime from './extendRealtime';
 import PostPinnedNotification from './components/PostPinnedNotification';
 
-export * from './components';
 export { default as extend } from './extend';
 
 app.initializers.add('fof-pinned-posts', () => {

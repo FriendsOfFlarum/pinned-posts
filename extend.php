@@ -41,19 +41,28 @@ return [
         ->relationship('pinnedPosts', function (Discussion $discussion) {
             return $discussion->hasMany(Post::class)
                 ->whereNotNull('pinned_at')
+                ->whereNull('posts.hidden_at')
                 ->orderBy('number');
         }),
 
     (new Extend\ApiResource(Resource\PostResource::class))
         ->fields(Api\PostResourceFields::class)
-        ->endpoint(Endpoint\Update::class, function (Endpoint\Update $endpoint) {
-            return $endpoint->addDefaultInclude(['pinnedBy']);
+        ->endpoint([Endpoint\Index::class, Endpoint\Show::class, Endpoint\Update::class], function (Endpoint\Index|Endpoint\Show|Endpoint\Update $endpoint) {
+            // For admin viewers, UserResource's credential checks read each included user's groups.
+            return $endpoint
+                ->addDefaultInclude(['pinnedBy'])
+                ->eagerLoadWhenIncluded(['pinnedBy' => ['pinnedBy.groups']]);
         }),
 
     (new Extend\ApiResource(Resource\DiscussionResource::class))
         ->fields(Api\DiscussionResourceFields::class)
         ->endpoint(Endpoint\Show::class, function (Endpoint\Show $endpoint) {
-            return $endpoint->addDefaultInclude(['pinnedPosts', 'pinnedPosts.user', 'pinnedPosts.pinnedBy']);
+            return $endpoint
+                ->addDefaultInclude(['pinnedPosts', 'pinnedPosts.user', 'pinnedPosts.pinnedBy'])
+                ->eagerLoadWhenIncluded([
+                    'pinnedPosts.user'     => ['pinnedPosts.user.groups'],
+                    'pinnedPosts.pinnedBy' => ['pinnedPosts.pinnedBy.groups'],
+                ]);
         }),
 
     (new Extend\Notification())
@@ -61,6 +70,9 @@ return [
 
     (new Extend\Event())
         ->subscribe(Listener\NotifyPostAuthor::class),
+
+    (new Extend\ServiceProvider())
+        ->register(Provider\ClearPinnerOnUserDeletion::class),
 
     (new Extend\Settings())
         ->default('fof-pinned-posts.max_per_discussion', 5),
@@ -75,6 +87,23 @@ return [
                 ->listen(PostWasUnpinned::class, 'post.unpinned', fn (PostWasUnpinned $event) => [
                     'discussion_id' => $event->post->discussion_id,
                     'post_id'       => $event->post->id,
+                ]),
+        ])
+        // Mentions only batches its lookups for the posts list, not for posts included with a discussion.
+        ->whenExtensionEnabled('flarum-mentions', fn () => [
+            (new Extend\ApiResource(Resource\DiscussionResource::class))
+                ->endpoint(Endpoint\Show::class, fn (Endpoint\Show $endpoint) => $endpoint->eagerLoadWhenIncluded([
+                    'pinnedPosts' => [
+                        'pinnedPosts.mentionsUsers', 'pinnedPosts.mentionsPosts',
+                        'pinnedPosts.mentionsPosts.user', 'pinnedPosts.mentionsPosts.discussion', 'pinnedPosts.mentionsGroups',
+                    ],
+                ])),
+            (new Extend\Conditional())
+                ->whenExtensionEnabled('flarum-tags', fn () => [
+                    (new Extend\ApiResource(Resource\DiscussionResource::class))
+                        ->endpoint(Endpoint\Show::class, fn (Endpoint\Show $endpoint) => $endpoint->eagerLoadWhenIncluded([
+                            'pinnedPosts' => ['pinnedPosts.mentionsTags'],
+                        ])),
                 ]),
         ])
         ->whenExtensionEnabled('flarum-realtime', fn () => [

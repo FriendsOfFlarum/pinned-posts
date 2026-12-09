@@ -9,7 +9,9 @@ export default class PostPinnedNotification extends Notification {
   }
 
   href() {
-    return app.route.post(this.attrs.notification.subject() as Post);
+    const post = this.attrs.notification.subject() as Post | false | undefined;
+
+    return post ? app.route.post(post) : app.route('index');
   }
 
   content() {
@@ -19,6 +21,8 @@ export default class PostPinnedNotification extends Notification {
   }
 
   excerpt() {
-    return truncate((this.attrs.notification.subject() as Post).contentPlain() || '', 200);
+    const post = this.attrs.notification.subject() as Post | false | undefined;
+
+    return truncate((post && post.contentPlain()) || '', 200);
   }
 }

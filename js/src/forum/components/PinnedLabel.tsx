@@ -24,6 +24,6 @@ export default class PinnedLabel extends Component<PinnedLabelAttrs> {
       </span>
     );
 
-    return pinnedAt ? <Tooltip text={pinnedAt.toLocaleString()}>{label}</Tooltip> : label;
+    return pinnedAt ? <Tooltip text={app.translator.formatDateTime(dayjs(pinnedAt), 'core.lib.datetime_formats.fullTime')}>{label}</Tooltip> : label;
   }
 }

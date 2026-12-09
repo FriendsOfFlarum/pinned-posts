@@ -16,15 +16,14 @@ return [
     'up' => function (Builder $schema) {
         $schema->table('posts', function (Blueprint $table) {
             $table->dateTime('pinned_at')->nullable();
-            $table->unsignedInteger('pinned_by_user_id')->nullable();
-
-            $table->foreign('pinned_by_user_id')->references('id')->on('users')->nullOnDelete();
+            // No foreign key: adding one makes InnoDB copy the whole posts table. ClearPinnerOnUserDeletion nulls it instead.
+            $table->unsignedInteger('pinned_by_user_id')->nullable()->index();
             $table->index(['discussion_id', 'pinned_at']);
         });
     },
     'down' => function (Builder $schema) {
         $schema->table('posts', function (Blueprint $table) {
-            $table->dropForeign(['pinned_by_user_id']);
+            $table->dropIndex(['pinned_by_user_id']);
             $table->dropIndex(['discussion_id', 'pinned_at']);
             $table->dropColumn(['pinned_at', 'pinned_by_user_id']);
         });

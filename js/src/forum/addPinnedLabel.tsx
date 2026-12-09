@@ -13,7 +13,7 @@ export default function addPinnedLabel() {
   extend(CommentPost.prototype, 'headerItems', function (items) {
     const post = this.attrs.post;
 
-    if (post.isPinned() && !post.isHidden()) {
+    if (post.isPinned()) {
       items.add('pinned', <PinnedLabel post={post} />, -10);
     }
   });

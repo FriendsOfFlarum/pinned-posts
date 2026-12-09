@@ -8,13 +8,17 @@ import type Mithril from 'mithril';
 import { canTogglePin, syncPinnedRelationship } from './pinnedPosts';
 
 export function togglePin(post: Post): Promise<void> {
-  return post.save({ isPinned: !post.isPinned() }).then(() => {
-    const discussion = post.discussion();
+  return post.save({ isPinned: !post.isPinned() }).then(
+    () => {
+      const discussion = post.discussion();
 
-    if (discussion) syncPinnedRelationship(discussion, post);
+      if (discussion) syncPinnedRelationship(discussion, post);
 
-    m.redraw();
-  });
+      m.redraw();
+    },
+    // The request layer has already shown the error alert.
+    () => {}
+  );
 }
 
 export default function addPinControl() {
