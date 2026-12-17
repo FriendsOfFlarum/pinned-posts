@@ -1,0 +1,106 @@
+{
+    "name": "fof/pinned-posts",
+    "description": "Pin posts to the top of a discussion, right below the first post",
+    "keywords": [
+        "flarum"
+    ],
+    "type": "flarum-extension",
+    "license": "MIT",
+    "support": {
+        "issues": "https://github.com/FriendsOfFlarum/pinned-posts/issues",
+        "source": "https://github.com/FriendsOfFlarum/pinned-posts"
+    },
+    "homepage": "https://friendsofflarum.org",
+    "funding": [
+        {
+            "type": "website",
+            "url": "https://opencollective.com/fof/donate"
+        }
+    ],
+    "authors": [
+        {
+            "name": "IanM",
+            "email": "ian@flarum.org",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "flarum/core": "^2.1.0-beta.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "FoF\\PinnedPosts\\": "src/"
+        }
+    },
+    "extra": {
+        "flarum-extension": {
+            "title": "FoF Pinned Posts",
+            "category": "feature",
+            "icon": {
+                "name": "fas fa-thumbtack",
+                "backgroundColor": "#e67e22",
+                "color": "#fff"
+            },
+            "optional-dependencies": [
+                "flarum/audit",
+                "flarum/realtime"
+            ]
+        },
+        "flarum-cli": {
+            "modules": {
+                "githubActions": true,
+                "backendTesting": true,
+                "js": true,
+                "jsCommon": false,
+                "css": true,
+                "locale": true,
+                "admin": true,
+                "forum": true,
+                "typescript": true,
+                "prettier": true
+            }
+        },
+        "branch-alias": {
+            "dev-2.x": "2.x-dev"
+        }
+    },
+    "scripts": {
+        "analyse:phpstan": "phpstan analyse",
+        "clear-cache:phpstan": "phpstan clear-result-cache",
+        "test": [
+            "@test:unit",
+            "@test:integration"
+        ],
+        "test:unit": "phpunit -c tests/phpunit.unit.xml",
+        "test:unit:filter": "phpunit -c tests/phpunit.unit.xml --filter",
+        "test:integration": "phpunit -c tests/phpunit.integration.xml",
+        "test:integration:filter": "phpunit -c tests/phpunit.integration.xml --filter",
+        "test:setup": "@php tests/integration/setup.php"
+    },
+    "scripts-descriptions": {
+        "analyse:phpstan": "Run static analysis",
+        "test": "Runs all tests.",
+        "test:unit": "Runs all unit tests.",
+        "test:unit:filter": "Runs the unit tests matching a pattern.",
+        "test:integration": "Runs all integration tests.",
+        "test:integration:filter": "Runs the integration tests matching a pattern.",
+        "test:setup": "Sets up a database for use with integration tests. Execute this only once."
+    },
+    "require-dev": {
+        "flarum/phpstan": "^2.1.0-beta.5",
+        "flarum/testing": "^2.1.0-beta.5",
+        "flarum/audit": "^2.1.0-beta.5",
+        "flarum/realtime": "^2.1.0-beta.5",
+        "flarum/tags": "^2.1.0-beta.5",
+        "flarum/approval": "^2.1.0-beta.5",
+        "flarum/flags": "^2.1.0-beta.5",
+        "flarum/mentions": "^2.1.0-beta.5"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "FoF\\PinnedPosts\\Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "beta",
+    "prefer-stable": true
+}
