@@ -51,7 +51,7 @@ trait SeedsDiscussion
     protected function setPinned(int $postId, bool $pinned, ?int $actorId): ResponseInterface
     {
         return $this->send($this->request('PATCH', "/api/posts/$postId", [
-            'json' => ['data' => ['type' => 'posts', 'id' => (string) $postId, 'attributes' => ['isPinned' => $pinned]]],
+            'json'            => ['data' => ['type' => 'posts', 'id' => (string) $postId, 'attributes' => ['isPinned' => $pinned]]],
             'authenticatedAs' => $actorId,
         ]));
     }

@@ -11,7 +11,6 @@
 
 namespace FoF\PinnedPosts\Tests\integration\api;
 
-use Carbon\Carbon;
 use Flarum\Notification\Notification;
 use Flarum\Tags\Tag;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
@@ -36,8 +35,8 @@ class RestrictedAccessTest extends TestCase
     {
         // Only moderators can see the restricted tag, so the reply's author (3) no longer can.
         $this->seedDiscussion([], [
-            Tag::class => [['id' => 1, 'name' => 'Staff', 'slug' => 'staff', 'position' => 0, 'is_restricted' => true]],
-            'discussion_tag' => [['discussion_id' => 1, 'tag_id' => 1]],
+            Tag::class         => [['id' => 1, 'name' => 'Staff', 'slug' => 'staff', 'position' => 0, 'is_restricted' => true]],
+            'discussion_tag'   => [['discussion_id' => 1, 'tag_id' => 1]],
             'group_permission' => [
                 ['group_id' => 4, 'permission' => 'tag1.viewForum'],
                 ['group_id' => 4, 'permission' => 'tag1.discussion.pinPosts'],

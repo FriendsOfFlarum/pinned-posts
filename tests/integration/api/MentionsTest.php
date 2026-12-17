@@ -54,8 +54,8 @@ class MentionsTest extends TestCase
         $postMentions = [];
         foreach (range(10, 16) as $id) {
             $posts[] = [
-                'id' => $id, 'discussion_id' => 1, 'number' => $id, 'user_id' => 3, 'type' => 'comment',
-                'content' => '<r><p><POSTMENTION discussionid="1" displayname="replier" id="2" number="2">@replier#2</POSTMENTION> <USERMENTION displayname="normal" id="2">@normal</USERMENTION> agreed</p></r>',
+                'id'        => $id, 'discussion_id' => 1, 'number' => $id, 'user_id' => 3, 'type' => 'comment',
+                'content'   => '<r><p><POSTMENTION discussionid="1" displayname="replier" id="2" number="2">@replier#2</POSTMENTION> <USERMENTION displayname="normal" id="2">@normal</USERMENTION> agreed</p></r>',
                 'pinned_at' => Carbon::now(), 'pinned_by_user_id' => 4,
             ];
             $userMentions[] = ['post_id' => $id, 'mentions_user_id' => 2];

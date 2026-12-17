@@ -65,7 +65,7 @@ class PostResourceFields
         $actor = $context->getActor();
 
         // is_approved exists only with flarum/approval.
-        if (! $post instanceof CommentPost
+        if (!$post instanceof CommentPost
             || $post->id === $post->discussion->first_post_id
             || $post->hidden_at !== null
             || $post->getAttribute('is_approved') === false) {
