@@ -16,11 +16,13 @@ use Flarum\Api\Resource;
 use Flarum\Audit\Extend\Audit;
 use Flarum\Discussion\Discussion;
 use Flarum\Extend;
+use Flarum\Mcp\Extend\Mcp;
 use Flarum\Post\Post;
 use Flarum\Realtime\Extend\Realtime;
 use Flarum\User\User;
 use FoF\PinnedPosts\Event\PostWasPinned;
 use FoF\PinnedPosts\Event\PostWasUnpinned;
+use FoF\PinnedPosts\Mcp\PinInstructions;
 
 return [
     (new Extend\Frontend('forum'))
@@ -105,6 +107,11 @@ return [
                             'pinnedPosts' => ['pinnedPosts.mentionsTags'],
                         ])),
                 ]),
+        ])
+        ->whenExtensionEnabled('flarum-mcp', fn () => [
+            (new Mcp())
+                ->ability('discussion.pinPosts', 'Pin posts')
+                ->instructions(new PinInstructions()),
         ])
         ->whenExtensionEnabled('flarum-realtime', fn () => [
             (new Realtime())

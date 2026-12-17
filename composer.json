@@ -44,6 +44,7 @@
             },
             "optional-dependencies": [
                 "flarum/audit",
+                "flarum/mcp",
                 "flarum/realtime"
             ]
         },
@@ -95,7 +96,8 @@
         "flarum/tags": "^2.1.0-beta.5",
         "flarum/approval": "^2.1.0-beta.5",
         "flarum/flags": "^2.1.0-beta.5",
-        "flarum/mentions": "^2.1.0-beta.5"
+        "flarum/mentions": "^2.1.0-beta.5",
+        "flarum/mcp": "^2.1.0-beta.5"
     },
     "autoload-dev": {
         "psr-4": {
