@@ -127,6 +127,25 @@ class McpTest extends McpTestCase
     }
 
     #[Test]
+    public function pinned_posts_can_be_listed_as_instructed()
+    {
+        $this->toolOutput($this->pinThroughMcp(2, true, 4));
+
+        $this->assertStringContainsString(
+            'list_resources on posts with filter {"discussion": "<ID>", "pinned": "true"}',
+            (string) $this->toldAboutPinning(4)['instructions']
+        );
+
+        $posts = $this->toolOutput($this->callTool(
+            'list_resources',
+            ['type' => 'posts', 'filter' => ['discussion' => '1', 'pinned' => 'true']],
+            $this->bearer($this->developerToken(4))
+        ));
+
+        $this->assertSame(['2'], array_column($posts['data'], 'id'));
+    }
+
+    #[Test]
     public function a_tag_scoped_grant_pins_in_that_tag_only()
     {
         $this->toolOutput($this->pinThroughMcp(5, true, 3));

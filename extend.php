@@ -17,11 +17,14 @@ use Flarum\Audit\Extend\Audit;
 use Flarum\Discussion\Discussion;
 use Flarum\Extend;
 use Flarum\Mcp\Extend\Mcp;
+use Flarum\Post\Filter\PostSearcher;
 use Flarum\Post\Post;
 use Flarum\Realtime\Extend\Realtime;
+use Flarum\Search\Database\DatabaseSearchDriver;
 use Flarum\User\User;
 use FoF\PinnedPosts\Event\PostWasPinned;
 use FoF\PinnedPosts\Event\PostWasUnpinned;
+use FoF\PinnedPosts\Filter\PinnedFilter;
 use FoF\PinnedPosts\Mcp\PinInstructions;
 
 return [
@@ -66,6 +69,9 @@ return [
                     'pinnedPosts.pinnedBy' => ['pinnedPosts.pinnedBy.groups'],
                 ]);
         }),
+
+    (new Extend\SearchDriver(DatabaseSearchDriver::class))
+        ->addFilter(PostSearcher::class, PinnedFilter::class),
 
     (new Extend\Notification())
         ->type(Notification\PostPinnedBlueprint::class, ['alert']),
