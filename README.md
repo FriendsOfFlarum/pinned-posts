@@ -28,7 +28,7 @@ A [Flarum](https://flarum.org) extension. Pin the most useful replies of a discu
 
 ### Installation
 
-Requires Flarum 2.1.0-beta.3 or later.
+Requires Flarum 2.1.0-beta.5 or later.
 
 ```sh
 composer require fof/pinned-posts:"*"

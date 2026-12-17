@@ -25,7 +25,7 @@
         }
     ],
     "require": {
-        "flarum/core": "^2.1.0-beta.3"
+        "flarum/core": "^2.1.0-beta.5"
     },
     "autoload": {
         "psr-4": {
@@ -87,14 +87,14 @@
         "test:setup": "Sets up a database for use with integration tests. Execute this only once."
     },
     "require-dev": {
-        "flarum/phpstan": "^2.1.0-beta.3",
-        "flarum/testing": "^2.1.0-beta.3",
-        "flarum/audit": "^2.1.0-beta.3",
-        "flarum/realtime": "^2.1.0-beta.3",
-        "flarum/tags": "^2.1.0-beta.3",
-        "flarum/approval": "^2.1.0-beta.3",
-        "flarum/flags": "^2.1.0-beta.3",
-        "flarum/mentions": "^2.1.0-beta.3"
+        "flarum/phpstan": "^2.1.0-beta.5",
+        "flarum/testing": "^2.1.0-beta.5",
+        "flarum/audit": "^2.1.0-beta.5",
+        "flarum/realtime": "^2.1.0-beta.5",
+        "flarum/tags": "^2.1.0-beta.5",
+        "flarum/approval": "^2.1.0-beta.5",
+        "flarum/flags": "^2.1.0-beta.5",
+        "flarum/mentions": "^2.1.0-beta.5"
     },
     "autoload-dev": {
         "psr-4": {
