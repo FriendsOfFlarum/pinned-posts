@@ -16,7 +16,7 @@ A [Flarum](https://flarum.org) extension. Pin the most useful replies of a discu
 
 On a phone:
 
-<img src="https://raw.githubusercontent.com/FriendsOfFlarum/pinned-posts/2.x/screenshots/pinned-posts-mobile.png" alt="Pinned posts below the first post, on a phone" width="300"> <img src="https://raw.githubusercontent.com/FriendsOfFlarum/pinned-posts/2.x/screenshots/pin-control-mobile.png" alt="The Pin to top control, on a phone" width="300">
+![The pinned posts section and the Pin to top control, on a phone](https://raw.githubusercontent.com/FriendsOfFlarum/pinned-posts/2.x/screenshots/mobile.png)
 
 ### Settings and permissions
 
