@@ -19,6 +19,7 @@ A [Flarum](https://flarum.org) extension. Pin the most useful replies of a discu
 
 - [Realtime](https://docs.flarum.org/extensions/realtime): signed-in readers see pins and unpins appear without reloading.
 - [Audit](https://docs.flarum.org/extensions/audit): pins and unpins are logged as `post.pinned` and `post.unpinned`.
+- [Best Answer](https://github.com/FriendsOfFlarum/best-answer): a pinned post that is also the best answer is left out of the section, as it's already shown in the first post. It stays pinned.
 
 ### API
 

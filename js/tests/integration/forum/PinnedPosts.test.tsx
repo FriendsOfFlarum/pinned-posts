@@ -1,5 +1,7 @@
 import bootstrapForum from '@flarum/jest-config/src/bootstrap/forum';
 import app from 'flarum/forum/app';
+import Extend from 'flarum/common/extenders';
+import DiscussionModel from 'flarum/common/models/Discussion';
 import type Discussion from 'flarum/common/models/Discussion';
 import type Post from 'flarum/common/models/Post';
 import mq from 'mithril-query';
@@ -87,6 +89,30 @@ it('collapses to three previews with a toggle for the rest', () => {
 
   expect(output.find('.PinnedPostPreview')).toHaveLength(4);
   output.should.contain('Show less');
+});
+
+it('leaves out the best answer, which fof/best-answer already shows under the first post', () => {
+  // Registered here so the tests above run as on a forum without fof/best-answer.
+  new Extend.Model(DiscussionModel).hasOne('bestAnswerPost').extend(app, { name: 'fof-best-answer', exports: {} });
+
+  discussion().pushData({
+    attributes: { hasBestAnswer: 4 },
+    relationships: { bestAnswerPost: { data: { type: 'posts', id: '4' } } },
+  });
+  expect(visiblePinnedPosts(discussion()).map((p) => p.id())).toEqual(['3', '6', '7']);
+
+  // It isn't shown in a hidden first post.
+  getPost('1').pushAttributes({ hiddenAt: '2026-12-02T10:00:00Z' });
+  expect(visiblePinnedPosts(discussion()).map((p) => p.id())).toEqual(['3', '4', '6', '7']);
+  getPost('1').pushAttributes({ hiddenAt: null });
+
+  // Nor in a first post that isn't number 1, which flarum/gdpr can leave by deleting a user's posts.
+  getPost('1').pushAttributes({ number: 2 });
+  expect(visiblePinnedPosts(discussion()).map((p) => p.id())).toEqual(['3', '4', '6', '7']);
+  getPost('1').pushAttributes({ number: 1 });
+
+  discussion().pushAttributes({ hasBestAnswer: false });
+  expect(visiblePinnedPosts(discussion()).map((p) => p.id())).toEqual(['3', '4', '6', '7']);
 });
 
 it('mirrors a pin and an unpin in the discussion relationship', () => {
