@@ -6,6 +6,7 @@ js/admin.ts export-ignore
 js/forum.ts export-ignore
 js/yarn.lock export-ignore
 /tests export-ignore
+/screenshots export-ignore
 /phpstan.neon export-ignore
 .git* export-ignore
 
