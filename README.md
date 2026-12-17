@@ -57,5 +57,6 @@ php flarum cache:clear
 
 - [Packagist](https://packagist.org/packages/fof/pinned-posts)
 - [GitHub](https://github.com/FriendsOfFlarum/pinned-posts)
+- [Discuss](https://discuss.flarum.org/d/40709-fof-pinned-posts)
 
 An extension by [FriendsOfFlarum](https://github.com/FriendsOfFlarum).

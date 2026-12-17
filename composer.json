@@ -8,7 +8,8 @@
     "license": "MIT",
     "support": {
         "issues": "https://github.com/FriendsOfFlarum/pinned-posts/issues",
-        "source": "https://github.com/FriendsOfFlarum/pinned-posts"
+        "source": "https://github.com/FriendsOfFlarum/pinned-posts",
+        "forum": "https://discuss.flarum.org/d/40709-fof-pinned-posts"
     },
     "homepage": "https://friendsofflarum.org",
     "funding": [
