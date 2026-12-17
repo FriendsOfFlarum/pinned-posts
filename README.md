@@ -27,13 +27,14 @@ On a phone:
 
 - [Realtime](https://docs.flarum.org/extensions/realtime): signed-in readers see pins and unpins appear without reloading.
 - [Audit](https://docs.flarum.org/extensions/audit): pins and unpins are logged as `post.pinned` and `post.unpinned`.
-- [MCP](https://github.com/flarum/mcp): AI assistants connected by someone who can pin posts are told how to pin and unpin them.
+- [MCP](https://github.com/flarum/mcp): AI assistants connected by someone who can pin posts are told how to pin, unpin and list them.
 - [Best Answer](https://github.com/FriendsOfFlarum/best-answer): a pinned post that is also the best answer is left out of the section, as it's already shown in the first post. It stays pinned.
 
 ### API
 
 - `PATCH /api/posts/{id}` with `{"data": {"type": "posts", "id": "{id}", "attributes": {"isPinned": true}}}` pins a post (`false` unpins it).
 - Posts have `isPinned`, `pinnedAt` and a `pinnedBy` relationship.
+- `GET /api/posts?filter[discussion]={id}&filter[pinned]=true` lists a discussion's pinned posts, leaving out hidden ones. Use `false` for the rest.
 - Discussions have `canPinPosts` and a `pinnedPosts` relationship, included by default when showing a discussion.
 
 ### Installation

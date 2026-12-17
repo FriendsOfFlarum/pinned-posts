@@ -22,6 +22,7 @@ class PinInstructions
             return null;
         }
 
-        return 'Pin a reply below the first post, where the discussion\'s canPinPosts allows: update_resource on posts with {"isPinned": true} or false.';
+        return 'Pin a reply below the first post, where the discussion\'s canPinPosts allows: update_resource on posts with {"isPinned": true} or false.'
+            .' List pinned: list_resources on posts with filter {"discussion": "<ID>", "pinned": "true"}.';
     }
 }
