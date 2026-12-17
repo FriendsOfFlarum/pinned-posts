@@ -39,7 +39,7 @@
             "category": "feature",
             "icon": {
                 "name": "fas fa-thumbtack",
-                "backgroundColor": "#e67e22",
+                "backgroundColor": "#e74c3c",
                 "color": "#fff"
             },
             "optional-dependencies": [
